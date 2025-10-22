@@ -1,0 +1,13 @@
+xonsh>=0.9.20
+lazyasd
+pytest
+pytest-flake8
+pytest-cov
+pytest-timeout
+prompt_toolkit
+codecov
+flake8
+coverage
+bibtexparser
+github3.py
+ruamel.yaml
