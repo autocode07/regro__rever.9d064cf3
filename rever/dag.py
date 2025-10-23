@@ -28,28 +28,39 @@ def find_path(dag, ends, done=frozenset(), path=None, already_done=None):
     """
     if path is None:
         path = []
-    if not isinstance(done, frozenset):
-        done = frozenset(done)
     if already_done is None:
         already_done = []
-    pth = set(path)
-    sofar = pth | done
-    todo = ends - sofar
-    would_do = (ends - pth) & done
-    already_done.extend([x for x in sorted(would_do) if x not in already_done])
-    if len(todo) == 0:
-        return path, already_done
-    for end in sorted(todo):
-        try:
-            deps = set(dag[end].deps)
-        except KeyError:
-            # we need to do it this way to support defaultdict
-            raise KeyError('{0!r} not found in DAG!'.format(end))
-        need = deps - sofar
-        already_done.extend([x for x in sorted(deps & done) if x not in already_done])
-        if len(need) > 0:
-            find_path(dag, need, done=done, path=path, already_done=already_done)
-            sofar.update(path)
-        if end not in sofar:
-            path.append(end)
+    
+    # Keep track of what we've processed to avoid cycles and duplicates
+    processed = set(path + already_done)
+    
+    # Process each end point
+    for end in ends:
+        if end not in processed:
+            _traverse_dependencies(dag, end, done, path, already_done, processed)
+    
     return path, already_done
+
+
+def _traverse_dependencies(dag, node, done, path, already_done, processed):
+    """Helper function to recursively traverse dependencies."""
+    if node in processed:
+        return
+    
+    # If this node is already done, add it to already_done list
+    if node in done:
+        already_done.append(node)
+        processed.add(node)
+        return
+    
+    # Get dependencies for this node
+    dependencies = dag.get(node, [])
+    
+    # Process all dependencies first
+    for dep in dependencies:
+        if dep not in processed:
+            _traverse_dependencies(dag, dep, done, path, already_done, processed)
+    
+    # Add current node to path after all dependencies are processed
+    path.append(node)
+    processed.add(node)
