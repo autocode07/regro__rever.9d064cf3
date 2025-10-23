@@ -34,7 +34,6 @@ def find_path(dag, ends, done=frozenset(), path=None, already_done=None):
         already_done = []
     pth = set(path)
     sofar = pth | done
-    todo = ends - sofar
     would_do = (ends - pth) & done
     already_done.extend([x for x in sorted(would_do) if x not in already_done])
     if len(todo) == 0:
