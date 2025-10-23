@@ -311,8 +311,6 @@ def find_activities():
         fullmodname = 'rever.activities.' + actmodname
         mod = importlib.import_module(fullmodname)
         for var, obj in vars(mod).items():
-            if not inspect.isclass(obj) or not issubclass(obj, Activity):
-                continue
             acts[var] = (fullmodname, obj)
     acts.pop('Activity')
     acts.pop('DockerActivity')
